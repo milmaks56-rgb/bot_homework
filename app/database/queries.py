@@ -9,6 +9,25 @@ class UserQueries:
     def __init__(self, pool: asyncpg.Pool):
         self.pool = pool
 
+    async def get_user_by_telegram_id(self, telegram_id: int) -> Optional[User]:
+        """Получить пользователя по telegram_id"""
+        async with self.pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM users WHERE telegram_id = $1",
+                telegram_id
+            )
+
+            if row:
+                return User(
+                    id=row["id"],
+                    telegram_id=row["telegram_id"],
+                    username=row["username"],
+                    free_requests_left=row["free_requests_left"],
+                    paid_requests_left=row["paid_requests_left"],
+                    created_at=row["created_at"],
+                )
+            return None
+
     async def get_or_create_user(self, telegram_id: int, username: Optional[str] = None) -> User:
         """Получить пользователя или создать нового"""
         async with self.pool.acquire() as conn:

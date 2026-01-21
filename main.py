@@ -6,6 +6,12 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from app.config import load_config
 from app.database.connection import Database
+from app.database.queries import UserQueries
+from app.services.openai_service import OpenAIService
+from app.services.payment_service import PaymentService
+
+# Импортируем все хендлеры
+from app.handlers import start, menu, task, payment, admin
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,7 +34,24 @@ async def main():
     await db.init_tables()
     logger.info("Database connected and tables initialized")
 
-    # TODO: Регистрация хендлеров
+    # Инициализация сервисов
+    user_queries = UserQueries(db.pool)
+    openai_service = OpenAIService(config.openai)
+    payment_service = PaymentService(config.yookassa)
+
+    # Dependency injection для хендлеров
+    dp["user_queries"] = user_queries
+    dp["openai_service"] = openai_service
+    dp["payment_service"] = payment_service
+
+    # Регистрация роутеров
+    dp.include_router(start.router)
+    dp.include_router(menu.router)
+    dp.include_router(task.router)
+    dp.include_router(payment.router)
+    dp.include_router(admin.router)
+
+    logger.info("All routers registered")
 
     try:
         logger.info("Bot starting...")
