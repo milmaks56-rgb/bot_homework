@@ -30,7 +30,7 @@ class Database:
                     id SERIAL PRIMARY KEY,
                     telegram_id BIGINT UNIQUE NOT NULL,
                     username VARCHAR(255),
-                    free_requests_left INTEGER DEFAULT 3,
+                    free_requests_left INTEGER DEFAULT 1,
                     paid_requests_left INTEGER DEFAULT 0,
                     created_at TIMESTAMP DEFAULT NOW()
                 )
